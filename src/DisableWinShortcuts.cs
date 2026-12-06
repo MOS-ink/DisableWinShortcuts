@@ -1,4 +1,4 @@
-// DisableWinShortcuts v2.0 — 屏蔽所有 Win+ 组合键，保留单独按 Win 打开开始菜单
+// DisableWinShortcuts — 屏蔽所有 Win+ 组合键，保留单独按 Win 打开开始菜单
 // 新增：--no-tray 无托盘模式 / --tray 强制托盘 / --quit 退出运行中的实例 / --status 查询
 //       config.txt 配置文件 / 单实例 + 命名管道控制
 // 兼容 C# 5 (csc 4.8) — 不使用字符串插值/表达式体成员/null 条件
@@ -53,7 +53,8 @@ namespace DisableWinShortcuts
         private static volatile bool _running = true;
         private static NotifyIcon _notifyIcon;
         private static ToolStripMenuItem _toggleItem;
-        private static Thread _pipeThread;
+        private static WindowsFormsSynchronizationContext _ui;
+        private static bool? _restartTrayMode;
         private static Mutex _mutex;
         private static string _configPath;
         private static string _exePath;
@@ -134,7 +135,7 @@ namespace DisableWinShortcuts
             if (helpMode)
             {
                 MessageBox.Show(
-                    "DisableWinShortcuts v2.0 命令行参数：\n\n" +
+                    "DisableWinShortcuts v" + ReleaseInfo.Version + " 命令行参数：\n\n" +
                     "  (无参数)      使用 config.txt 配置启动\n" +
                     "  --tray        强制显示托盘图标\n" +
                     "  --no-tray     强制无托盘模式（后台运行）\n" +
@@ -198,11 +199,6 @@ namespace DisableWinShortcuts
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
-            // 启动管道监听
-            _pipeThread = new Thread(new ThreadStart(PipeServerLoop));
-            _pipeThread.IsBackground = true;
-            _pipeThread.Start();
-
             // 安装钩子
             _hookID = SetHook();
             if (_hookID == IntPtr.Zero)
@@ -213,35 +209,33 @@ namespace DisableWinShortcuts
                 return 1;
             }
 
-            Application.ApplicationExit += new EventHandler(delegate(object s, EventArgs e)
+            try
             {
-                _running = false;
-                if (_hookID != IntPtr.Zero) UnhookWindowsHookEx(_hookID);
-            });
-
-            if (_trayMode)
-            {
-                SetupTray();
+                // 管道线程通过消息循环调度托盘操作和退出，不直接操作 UI。
+                _ui = new WindowsFormsSynchronizationContext();
+                if (_trayMode) SetupTray();
+                Thread listener = new Thread(PipeServerLoop);
+                listener.IsBackground = true;
+                listener.Start();
+                // 钩子只需要消息循环；透明或最小化的主窗体仍可能出现在 Alt+Tab 中。
                 Application.Run();
             }
-            else
+            finally
             {
-                // 无托盘模式：用一个隐藏窗口维持消息循环，让钩子能工作
-                var hiddenForm = new Form();
-                hiddenForm.Width = 0;
-                hiddenForm.Height = 0;
-                hiddenForm.WindowState = FormWindowState.Minimized;
-                hiddenForm.ShowInTaskbar = false;
-                hiddenForm.Opacity = 0;
-                hiddenForm.FormClosing += new FormClosingEventHandler(delegate(object s, FormClosingEventArgs e)
-                {
-                    _running = false;
-                    if (_hookID != IntPtr.Zero) UnhookWindowsHookEx(_hookID);
-                });
-                Application.Run(hiddenForm);
+                _running = false;
+                UnhookWindowsHookEx(_hookID);
+                if (_notifyIcon != null) _notifyIcon.Dispose();
+                if (_ui != null) _ui.Dispose();
+                ReleaseMutex();
             }
 
-            ReleaseMutex();
+            if (_restartTrayMode.HasValue)
+            {
+                Process.Start(new ProcessStartInfo(_exePath, _restartTrayMode.Value ? "--tray" : "--no-tray")
+                {
+                    UseShellExecute = false
+                });
+            }
             return 0;
         }
 
@@ -299,9 +293,7 @@ namespace DisableWinShortcuts
                             writer.WriteLine("OK QUITTING");
                             writer.Flush();
                             _running = false;
-                            if (_notifyIcon != null) _notifyIcon.Visible = false;
-                            if (_hookID != IntPtr.Zero) UnhookWindowsHookEx(_hookID);
-                            Application.Exit();
+                            _ui.Post(delegate { Application.ExitThread(); }, null);
                         }
                         else if (cmd == "STATUS")
                         {
@@ -310,13 +302,13 @@ namespace DisableWinShortcuts
                         else if (cmd == "PAUSE")
                         {
                             _enabled = false;
-                            UpdateTrayState();
+                            _ui.Post(delegate { UpdateTrayState(); }, null);
                             writer.WriteLine("OK PAUSED");
                         }
                         else if (cmd == "RESUME")
                         {
                             _enabled = true;
-                            UpdateTrayState();
+                            _ui.Post(delegate { UpdateTrayState(); }, null);
                             writer.WriteLine("OK RESUMED");
                         }
                         else if (cmd.StartsWith("SWITCHTRAY"))
@@ -325,7 +317,8 @@ namespace DisableWinShortcuts
                             WriteConfigTray(newMode);
                             writer.WriteLine("OK RESTARTING");
                             writer.Flush();
-                            RestartSelf(newMode);
+                            _running = false;
+                            _ui.Post(delegate { RestartSelf(newMode); }, null);
                         }
                         else
                         {
@@ -368,24 +361,15 @@ namespace DisableWinShortcuts
 
         private static void RestartSelf(bool trayMode)
         {
-            try
-            {
-                ProcessStartInfo psi = new ProcessStartInfo();
-                psi.FileName = _exePath;
-                psi.Arguments = trayMode ? "--tray" : "--no-tray";
-                psi.UseShellExecute = false;
-                Process.Start(psi);
-                _running = false;
-                if (_notifyIcon != null) _notifyIcon.Visible = false;
-                if (_hookID != IntPtr.Zero) UnhookWindowsHookEx(_hookID);
-                Application.Exit();
-            }
-            catch { }
+            // 先结束当前循环并关闭互斥体，再启动新模式，避免重复实例弹窗。
+            _restartTrayMode = trayMode;
+            Application.ExitThread();
         }
 
         private static void ReleaseMutex()
         {
-            try { if (_mutex != null) _mutex.ReleaseMutex(); } catch { }
+            _mutex.ReleaseMutex();
+            _mutex.Dispose();
         }
 
         private static void UpdateTrayState()
@@ -432,7 +416,7 @@ namespace DisableWinShortcuts
             aboutItem.Click += new EventHandler(delegate(object s, EventArgs e)
             {
                 MessageBox.Show(
-                    "Win键屏蔽工具 v2.0\n\n" +
+                    "Win键屏蔽工具 v" + ReleaseInfo.Version + "\n\n" +
                     "功能：\n" +
                     "  • 禁用所有 Win+ 组合键（Win+D/E/L/Tab/Ctrl+方向键 等）\n" +
                     "  • 保留单独按 Win 打开开始菜单\n\n" +
@@ -449,10 +433,7 @@ namespace DisableWinShortcuts
             var exitItem = new ToolStripMenuItem("退出（恢复所有 Win 快捷键）");
             exitItem.Click += new EventHandler(delegate(object s, EventArgs e)
             {
-                _running = false;
-                if (_hookID != IntPtr.Zero) UnhookWindowsHookEx(_hookID);
-                if (_notifyIcon != null) _notifyIcon.Visible = false;
-                Application.Exit();
+                Application.ExitThread();
             });
 
             contextMenu.Items.Add(_toggleItem);

@@ -176,7 +176,7 @@ namespace DisableWinShortcutsSetup
             _pageWelcome.Controls.Add(icon);
 
             var title = new Label();
-            title.Text = "DisableWinShortcuts v2.0";
+            title.Text = "DisableWinShortcuts v" + DisableWinShortcuts.ReleaseInfo.Version;
             title.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
             title.Location = new Point(110, 35);
             title.Size = new Size(380, 30);
@@ -596,7 +596,7 @@ namespace DisableWinShortcutsSetup
                     @"Software\Microsoft\Windows\CurrentVersion\Uninstall\DisableWinShortcuts"))
                 {
                     key.SetValue("DisplayName", "DisableWinShortcuts - Win键屏蔽工具");
-                    key.SetValue("DisplayVersion", "2.0.0");
+                    key.SetValue("DisplayVersion", DisableWinShortcuts.ReleaseInfo.Version);
                     key.SetValue("Publisher", "Custom Build");
                     key.SetValue("InstallLocation", _installDir);
                     key.SetValue("DisplayIcon", exePath);

@@ -1,0 +1,47 @@
+[
+    {
+        "name":  "DisableWinShortcuts",
+        "version":  "v2.0.1",
+        "tagline":  "屏蔽 Win + 组合键，保留开始菜单",
+        "desc":  "屏蔽所有 Win + 组合键，保留单独按 Win 打开开始菜单。纯 C# 实现，零运行时依赖，支持开机自启与托盘模式。无托盘模式不再占用 Alt+Tab 窗口列表。",
+        "tag":  "open-source",
+        "platform":  "Windows 10 / 11",
+        "art":  "keyboard",
+        "source":  "https://github.com/MOS-ink/DisableWinShortcuts",
+        "downloads":  [
+                          {
+                              "label":  "安装包",
+                              "size":  "36 KB",
+                              "url":  "/workshop/files/DisableWinShortcutsSetup.exe?v=f1704f81532a",
+                              "type":  "local",
+                              "sha256":  "f1704f81532a46262b5619a3754470dd48de1c6be5219353bac5657bc3cf253a"
+                          },
+                          {
+                              "label":  "便携版",
+                              "size":  "16 KB",
+                              "url":  "/workshop/files/DisableWinShortcuts.exe?v=95071a7f10e7",
+                              "type":  "local",
+                              "sha256":  "95071a7f10e7e1b0f70a48ab84194f3ebe5c6e5c34d88eefbed1600a176c2fc7"
+                          }
+                      ]
+    },
+    {
+        "name":  "BtBeam",
+        "version":  "v1.0",
+        "tagline":  "两台电脑直连传文件，不经过路由器",
+        "desc":  "蓝牙负责握手，热点负责传输。两台电脑靠近即可互传，无需路由器、无需账号、不经第三方服务器。自动比较双方网络占用，让正在用网的那台不断开；传输中可随时中止，并自动恢复原来的 Wi-Fi。接收端常驻监听，发出即达，不必手动确认。",
+        "tag":  "local",
+        "platform":  "Windows 10 / 11",
+        "art":  "beam",
+        "source":  "https://github.com/MOS-ink/BtBeam",
+        "downloads":  [
+                          {
+                              "label":  "便携版",
+                              "size":  "110 KB",
+                              "url":  "/workshop/files/BtBeam.exe",
+                              "type":  "local",
+                              "sha256":  "c0fc6cca636546ae45899b985e60307ad04a6d279449332312cfb33d37dcc091"
+                          }
+                      ]
+    }
+]

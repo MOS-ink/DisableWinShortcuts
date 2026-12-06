@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="no-js">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>工坊 · 墨溟 Mosink</title>
+<meta name="description" content="墨溟自制的小工具，可直接下载：DisableWinShortcuts 等。">
+<meta name="theme-color" content="#f2efe8">
+<meta property="og:title" content="工坊 · 墨溟 Mosink">
+<meta property="og:description" content="自制的小工具，可直接下载。">
+<meta property="og:image" content="https://mosink.top/assets/img/og.jpg?v=510fc05f">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<script>(function(r){var t;try{t=localStorage.getItem('mosink-theme')}catch(e){}r.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.className=r.className.replace('no-js','js');setTimeout(function(){window.MOSINK_READY||r.classList.add('no-reveal')},3500)})(document.documentElement)</script>
+<link rel="stylesheet" href="/assets/css/fonts/latin.css?v=0a256621">
+<link rel="stylesheet" href="/assets/css/fonts/serif-900.css?v=113288d1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/assets/css/fonts/serif-400.css?v=017b6b6a" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="/assets/css/fonts/serif-600.css?v=e3916a98" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="/assets/css/fonts/serif-900.css?v=113288d1"><link rel="stylesheet" href="/assets/css/fonts/serif-400.css?v=017b6b6a"><link rel="stylesheet" href="/assets/css/fonts/serif-600.css?v=e3916a98"></noscript>
+<link rel="stylesheet" href="/assets/css/core.css?v=c56a960c">
+<link rel="stylesheet" href="/assets/css/workshop.css?v=82d6d9ca">
+<script type="module" src="/assets/js/workshop.js?v=1949edf9"></script>
+</head>
+<body class="page-workshop">
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="mast is-solid">
+  <a class="brand" href="/" aria-label="墨溟 Mosink 主页"><span class="seal" aria-hidden="true"></span><span class="brand__name">Mosink</span><span class="brand__sub">墨溟</span></a>
+  <nav class="nav" aria-label="站点">
+    <a class="nav__link" href="/blog/"><span class="nav__i">01</span>博客</a>
+    <a class="nav__link" href="/forum/"><span class="nav__i">02</span>论坛</a>
+    <a class="nav__link" href="/workshop/" aria-current="page"><span class="nav__i">03</span>工坊</a>
+    <button class="daynight" type="button" data-daynight aria-label="切换昼夜"><svg viewBox="-12 -12 24 24" aria-hidden="true"><defs><mask id="dnm"><rect x="-12" y="-12" width="24" height="24" fill="#fff"/><circle class="dn-cut" cx="9" cy="-5" r="6.4" fill="#000"/></mask></defs><g class="dn-rays"><path d="M0-10.5v2M0 8.5v2M-10.5 0h2M8.5 0h2M-7.4-7.4l1.4 1.4M6 6l1.4 1.4M-7.4 7.4l1.4-1.4M6-6l1.4-1.4"/></g><circle class="dn-disc" r="5.6" mask="url(#dnm)"/></svg></button>
+  </nav>
+</header>
+
+<main id="main" class="shop">
+  <header class="shop__head">
+    <p class="label shop__label"><b>03</b>　工坊 · Workshop</p>
+    <h1 class="shop__title"><span class="rise"><span>工坊</span></span></h1>
+    <div class="shop__intro" data-reveal style="--d:200">
+      <p class="shop__lede">自己天天在用的小工具，顺手也分享出来。下载即用，不收集任何数据。</p>
+      <p class="shop__note">小于 5 MB 的程序直接放在本站；更大的文件放在 GitHub Releases。下载后可以对照页面上的 SHA-256 核对文件。</p>
+    </div>
+  </header>
+
+  <div class="shop__list" id="tools" aria-live="polite"></div>
+  <noscript>
+    <article class="tool">
+      <div class="tool__body">
+        <h2 class="tool__name">DisableWinShortcuts</h2>
+        <p class="tool__desc">屏蔽所有 Win + 组合键，保留单独按 Win 打开开始菜单。</p>
+        <p><a class="link" href="/workshop/files/DisableWinShortcutsSetup.exe?v=f1704f81532a">下载安装包（36 KB）</a>　<a class="link" href="/workshop/files/DisableWinShortcuts.exe?v=95071a7f10e7">便携版（16 KB）</a>　<a class="link" href="https://github.com/MOS-ink/DisableWinShortcuts">源代码</a></p>
+      </div>
+    </article>
+  </noscript>
+
+  <aside class="shop__more" data-reveal>
+    <p class="shop__more-text">想要什么小工具？说说你的场景。</p>
+    <a class="btn" href="/forum/">去论坛提建议<span class="arrow" aria-hidden="true">→</span></a>
+  </aside>
+</main>
+
+<footer class="foot">
+  <div class="foot__grid">
+    <p class="foot__lede" data-reveal><span class="seal" aria-hidden="true"></span><br>船很小，海很大，<br>慢慢开。</p>
+    <nav class="foot__col" aria-label="站内" data-reveal>
+      <h2 class="label">站内</h2>
+      <a class="link" href="/">主页</a><a class="link" href="/blog/">博客</a><a class="link" href="/forum/">论坛</a><a class="link" href="/workshop/">工坊</a>
+    </nav>
+    <nav class="foot__col" aria-label="别处" data-reveal style="--d:80">
+      <h2 class="label">别处</h2>
+      <a class="link" href="https://github.com/MOS-ink" target="_blank" rel="noopener">GitHub</a>
+      <a class="link" href="/blog/index.php/feed/">RSS 订阅</a>
+    </nav>
+    <div class="foot__col" data-reveal style="--d:160">
+      <h2 class="label">版记</h2>
+      <p>正文用思源宋体，西文用 Instrument Serif 与 IBM Plex Mono。所有程序均可在 GitHub 查看源代码。</p>
+    </div>
+  </div>
+  <p class="foot__word" aria-hidden="true"><i>Mosink</i></p>
+  <div class="foot__base">
+    <p>© 2026 墨溟 Mosink　无垠孤航</p>
+    <p class="beian">
+      <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">豫ICP备2026035665号-1</a>
+      <a href="https://beian.mps.gov.cn/#/query/webSearch?code=41018402001084" target="_blank" rel="noopener">豫公网安备41018402001084号</a>
+    </p>
+  </div>
+</footer>
+</body>
+</html>

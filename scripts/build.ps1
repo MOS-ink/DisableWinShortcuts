@@ -33,9 +33,10 @@ New-Item -ItemType Directory -Path $outDir -Force | Out-Null
 # Build main program
 Write-Host "[2/4] Building DisableWinShortcuts.exe..." -ForegroundColor Yellow
 $mainSrc = Join-Path $root "src\DisableWinShortcuts.cs"
+$versionSrc = Join-Path $root "src\ReleaseInfo.cs"
 $mainOut = Join-Path $outDir "DisableWinShortcuts.exe"
-& $csc /target:winexe /platform:anycpu /r:System.Windows.Forms.dll /r:System.Drawing.dll "/out:$mainOut" "$mainSrc" 2>&1 | Where-Object { $_ -notmatch "^Microsoft.*|^Copyright|^$|This compiler" }
-if (-not (Test-Path $mainOut)) {
+& $csc /nologo /codepage:65001 /target:winexe /platform:anycpu /r:System.Windows.Forms.dll /r:System.Drawing.dll "/out:$mainOut" $versionSrc $mainSrc
+if ($LASTEXITCODE -ne 0 -or -not (Test-Path $mainOut)) {
     Write-Error "Main program build failed"
     exit 1
 }
@@ -46,8 +47,8 @@ Write-Host "  OK: $mainOut ($mainKB KB)" -ForegroundColor Green
 Write-Host "[3/4] Building DisableWinShortcutsSetup.exe..." -ForegroundColor Yellow
 $instSrc = Join-Path $root "src\Installer.cs"
 $instOut = Join-Path $outDir "DisableWinShortcutsSetup.exe"
-& $csc /target:winexe /platform:anycpu /r:System.Windows.Forms.dll /r:System.Drawing.dll "/resource:$mainOut,DisableWinShortcuts.exe" "/out:$instOut" "$instSrc" 2>&1 | Where-Object { $_ -notmatch "^Microsoft.*|^Copyright|^$|This compiler" }
-if (-not (Test-Path $instOut)) {
+& $csc /nologo /codepage:65001 /target:winexe /platform:anycpu /r:System.Windows.Forms.dll /r:System.Drawing.dll "/resource:$mainOut,DisableWinShortcuts.exe" "/out:$instOut" $versionSrc $instSrc
+if ($LASTEXITCODE -ne 0 -or -not (Test-Path $instOut)) {
     Write-Error "Installer build failed"
     exit 1
 }
@@ -56,13 +57,15 @@ Write-Host "  OK: $instOut ($instKB KB)" -ForegroundColor Green
 
 # Verify embedded resource
 Write-Host "[4/4] Verifying embedded resource..." -ForegroundColor Yellow
-$asm = [System.Reflection.Assembly]::LoadFile($instOut)
-$resources = $asm.GetManifestResourceNames()
-if ($resources -contains "DisableWinShortcuts.exe") {
-    Write-Host "  OK: Main program embedded" -ForegroundColor Green
-} else {
-    Write-Warning "  WARNING: Embedded resource not found!"
-}
+$asm = [System.Reflection.Assembly]::Load([IO.File]::ReadAllBytes($instOut))
+$payload = $asm.GetManifestResourceStream('DisableWinShortcuts.exe')
+if (-not $payload) { throw 'Installer is missing the embedded main program.' }
+try {
+    if ((Get-FileHash -Algorithm SHA256 -InputStream $payload).Hash -ne (Get-FileHash -Algorithm SHA256 -LiteralPath $mainOut).Hash) {
+        throw 'Embedded main program differs from the portable build.'
+    }
+} finally { $payload.Dispose() }
+Write-Host '  OK: Embedded and portable executables are identical' -ForegroundColor Green
 
 Write-Host ""
 Write-Host "=== Build complete ===" -ForegroundColor Cyan
